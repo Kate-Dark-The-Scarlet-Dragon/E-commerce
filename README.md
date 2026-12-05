@@ -21,9 +21,12 @@
 - Модуль [**`logger_setup.py`**](docs/api/logger_setup.md):
   - [🔧 setup_logger](docs/api/logger_setup.md#setup_logger) - Создание и настройка логгера для указанного модуля;
 - Модуль [**`product_category.py`**](docs/api/product_category.md):
-  - [📦 Product](docs/api/product_category.md#Product) -  Класс для представления продукта;
-  - [📦 Category](docs/api/product_category.md#Category) - Класс для представления категории продуктов;
-  - [⚙️ Category.reset_counters](docs/api/product_category.md#Category.reset_counters) - Сброс счётчиков категорий и продуктов (для тестов).
+  - [📦 Product](docs/api/product_category.md#Product) -  Класс для представления продукта:
+    - [⚙️ Product.price](docs/api/product_category.md#Product.price) - Получение цены продукта;
+    - [⚙️ Product.price](docs/api/product_category.md#Product.price) - Изменение цены продукта;
+  - [📦 Category](docs/api/product_category.md#Category) - Класс для представления категории продуктов:
+    - [⚙️ Category.add_product](docs/api/product_category.md#Category.add_product) - Добавить новый продукт в список продуктов категории;
+    - [⚙️ Category.reset_counters](docs/api/product_category.md#Category.reset_counters) - Сброс счётчиков категорий и продуктов (для тестов).
 
 > 📘 **Полная документация** с примерами и описанием параметров доступна в папке [`docs/api`](docs/api).
 
@@ -56,8 +59,8 @@ poetry install
 src\__init__.py           0          100%
 src\file_loader.py       46          100%
 src\logger_setup.py      27          100%
-src\product_category.py  26          100%
-TOTAL                    99          100%
+src\product_category.py  65          100%
+TOTAL                   138          100%
 ```
 
 > 📊 **HTML отчёт покрытия**: [`htmlcov/index.html`](htmlcov/src/index.html)
@@ -65,3 +68,4 @@ TOTAL                    99          100%
 ## Команда проекта
 
 - [Соловкина Екатерина](tg://resolve?domain=the_scarlet_dragon) - Back-End Engineer
+~~~~

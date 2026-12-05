@@ -3,46 +3,98 @@ import pytest
 from src.product_category import Product, Category
 
 
-@pytest.fixture
-def product_list():
-    return [
-        Product("Телефон", "Смартфон", 50000.0, 10),
-        Product("Ноутбук", "Игровой", 120000.0, 5),
-        Product("Наушники", "Беспроводные", 3000.0, 25)
-    ]
-
 #=============================
 #=== Тесты - Класс Product ===
 #=============================
 
-def test_create_product():
-    """Создание продукта."""
-    product = Product("Телевизор", "LG", 70000.0, 12)
+def test_create_product_and_change_price(monkeypatch):
+    """Создание продукта и проверка свойства price (get/set)."""
+    product = Product("Товар", "Описание", 100.0, 5)
 
-    assert product.name == "Телевизор"
-    assert product.description == "LG"
-    assert product.price == 70000.0
-    assert product.quantity == 12
+    assert product.name == "Товар"
+    assert product.description == "Описание"
+    assert product.quantity == 5
+    assert product.price == 100.0
+
+    # Повышение цены
+    product.price = 150.0
+    assert product.price == 150.0
+
+    # Новая цена от 0 и ниже - цена товара прежняя
+    product.price = 0
+    assert product.price == 150.0
+
+    product.price = -10
+    assert product.price == 150.0
+
+    # Понижение цены - отказ пользователя
+    monkeypatch.setattr("builtins.input", lambda _: "n")
+    product.price = 50.0
+    assert product.price == 150.0
+
+    # Понижение цены - согласие пользователя
+    monkeypatch.setattr("builtins.input", lambda _: "y")
+    product.price = 50.0
+    assert product.price == 50.0
 
 
-#==============================
-#=== Тесты - Класс Category ===
-#==============================
+def test_product_new_product_correct():
+    """Корректное создание продукта из словаря."""
+    product = Product.new_product(
+        {"name": "Новый", "description": "Описание", "price": 10.0, "quantity": 2}
+    )
 
-def test_create_categories(product_list):
-    """Создание категорий."""
-    category_1 = Category("Электроника", "Техника", product_list)
+    assert isinstance(product, Product)
+    assert product.name == "Новый"
+    assert product.description == "Описание"
+    assert product.price == 10.0
+    assert product.quantity == 2
 
-    assert category_1.name == "Электроника"
-    assert category_1.description == "Техника"
-    assert category_1.products == product_list
-    assert category_1.category_count == 1
-    assert category_1.product_count == 3
 
-    category_2 = Category("Мобильные устройства", "Средства связи", [product_list[0]])
+def test_product_new_product_error():
+    """KeyError при создании продукта из некорректного словаря."""
+    with pytest.raises(KeyError):
+        Product.new_product({"name": "Без полей"})
 
-    assert category_2.name == "Мобильные устройства"
-    assert category_2.description == "Средства связи"
-    assert category_2.products == [product_list[0]]
-    assert category_2.category_count == 2
-    assert category_2.product_count == 4
+
+def test_create_category():
+    """Создание категории: проверка счётчиков и текста продуктов."""
+    p1 = Product("A", "d1", 10.0, 1)
+    p2 = Product("B", "d2", 20.0, 2)
+
+    category = Category("Категория", "Описание категории", [p1, p2])
+
+    assert category.name == "Категория"
+    assert category.description == "Описание категории"
+    assert Category.category_count == 1
+    assert Category.product_count == 2
+    assert category.products == "A, 10.0 руб. Остаток: 1 шт.\nB, 20.0 руб. Остаток: 2 шт.\n"
+
+
+def test_category_add_product():
+    """Добавление продукта в существующую категорию: новый, дубликат с меньшей/большей ценой."""
+    category = Category("Категория", "Описание", [])
+
+    # Добавление нового продукта
+    product = Product("A", "old", 10.0, 1)
+    category.add_product(product)
+    assert "A, 10.0 руб. Остаток: 1 шт." in category.products
+
+    # Добавление дубликата продукта с меньшей ценой
+    duplicate_low = Product("A", "new", 5.0, 3)
+    category.add_product(duplicate_low)
+    assert product.quantity == 4
+    assert product.price == 10.0
+    assert product.description == "old"
+
+    # Добавление дубликата продукта с большей ценой
+    duplicate_high = Product("A", "newest", 20.0, 2)
+    category.add_product(duplicate_high)
+    assert product.quantity == 6
+    assert product.price == 20.0
+    assert product.description == "newest"
+
+    # Добавление продукта, отсутствующего в списке
+    other = Product("B", "d", 30.0, 1)
+    category.add_product(other)
+    assert "B, 30.0 руб. Остаток: 1 шт." in category.products

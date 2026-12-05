@@ -32,18 +32,7 @@ def test_load_categories_from_json_valid():
     assert isinstance(category, Category)
     assert category.name == "Электроника"
     assert category.description == "Техника"
-    assert len(category.products) == 2
-    assert all(isinstance(p, Product) for p in category.products)
-
-    assert category.products[0].name == "Ноутбук"
-    assert category.products[0].description == "Игровой"
-    assert category.products[0].price == 75000.90
-    assert category.products[0].quantity == 3
-
-    assert category.products[1].name == "Мышь"
-    assert category.products[1].description == "Беспроводная"
-    assert category.products[1].price == 945
-    assert category.products[1].quantity == 10
+    assert category.products == "Ноутбук, 75000.9 руб. Остаток: 3 шт.\nМышь, 945.0 руб. Остаток: 10 шт.\n"
 
 
 @pytest.mark.parametrize(
@@ -99,7 +88,4 @@ def test_load_categories_from_json_skips_invalid_categories_and_products():
 
     assert len(categories) == 1
     assert categories[0].name == "Корректная категория"
-    assert len(categories[0].products) == 1
-    assert categories[0].products[0].name == "Корректный продукт"
-    assert categories[0].products[0].price == 10.5
-    assert categories[0].products[0].quantity == 2
+    assert categories[0].products == "Корректный продукт, 10.5 руб. Остаток: 2 шт.\n"
